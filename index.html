@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projectile Motion Playground</title>
+    <!-- Modern typography for a clean, premium look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Design System / Variables for a vibrant and friendly aesthetic */
+        :root {
+            --primary: #4F46E5; /* Indigo */
+            --primary-hover: #4338CA;
+            --bg-color: #F8FAFC; /* Slate 50 */
+            --card-bg: #FFFFFF;
+            --text-main: #0F172A; /* Slate 900 */
+            --text-muted: #64748B; /* Slate 500 */
+            --accent: #F43F5E; /* Rose */
+            --green: #10B981; /* Emerald */
+            --radius: 16px;
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        /* Base Styles */
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden; /* Prevent page scroll */
+        }
+
+        /* Header Layout */
+        header {
+            background-color: var(--card-bg);
+            padding: 1.25rem 2.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            z-index: 10;
+        }
+
+        h1 {
+            margin: 0 0 0.25rem 0;
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .explanation {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* Main App Area */
+        .app-container {
+            display: flex;
+            flex: 1;
+            padding: 2rem 2.5rem;
+            gap: 2rem;
+            overflow: hidden;
+        }
+
+        /* Sidebar Controls */
+        .sidebar {
+            width: 320px;
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            overflow-y: auto;
+        }
+
+        /* Sliders */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .value-badge {
+            background-color: #EEF2FF;
+            color: var(--primary);
+            padding: 0.35rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            min-width: 2.5rem;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Custom Range Slider */
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            background: #E2E8F0;
+            border-radius: 8px;
+            outline: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        button {
+            flex: 1;
+            padding: 0.875rem;
+            font-size: 1.05rem;
+            font-family: inherit;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-launch {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-launch:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px -1px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-reset {
+            background-color: #F1F5F9;
+            color: var(--text-main);
+        }
+
+        .btn-reset:hover {
+            background-color: #E2E8F0;
+            transform: translateY(-2px);
+        }
+
+        /* Results Panel */
+        .results-panel {
+            margin-top: auto;
+            background-color: #F8FAFC;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .results-panel h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            color: var(--text-main);
+            border-bottom: 1.5px solid #E2E8F0;
+            padding-bottom: 0.5rem;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .result-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-value {
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        /* Canvas Area */
+        .canvas-container {
+            flex: 1;
+            background-color: white;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+            position: relative;
+            display: flex;
+            overflow: hidden;
+            border: 1px solid #E2E8F0;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Projectile Motion Playground</h1>
+        <p class="explanation">Change the launch settings, then press Launch to see how the projectile moves.</p>
+    </header>
+
+    <div class="app-container">
+        <!-- Controls Sidebar -->
+        <aside class="sidebar">
+            <!-- Launch Angle Control -->
+            <div class="control-group">
+                <label for="angle">Launch Angle</label>
+                <div class="slider-row">
+                    <input type="range" id="angle" min="10" max="80" value="45">
+                    <span class="value-badge" id="angleVal">45&deg;</span>
+                </div>
+            </div>
+
+            <!-- Initial Speed Control -->
+            <div class="control-group">
+                <label for="speed">Initial Speed</label>
+                <div class="slider-row">
+                    <input type="range" id="speed" min="20" max="100" value="60">
+                    <span class="value-badge" id="speedVal">60</span>
+                </div>
+            </div>
+
+            <!-- Gravity Control -->
+            <div class="control-group">
+                <label for="gravity">Gravity</label>
+                <div class="slider-row">
+                    <input type="range" id="gravity" min="1" max="20" step="0.1" value="9.8">
+                    <span class="value-badge" id="gravityVal">9.8</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="btn-group">
+                <button class="btn-launch" id="launchBtn">Launch</button>
+                <button class="btn-reset" id="resetBtn">Reset</button>
+            </div>
+
+            <!-- Live Results Panel -->
+            <div class="results-panel">
+                <h3>Launch Results</h3>
+                <div class="result-row">
+                    <span>Max Height:</span>
+                    <span class="result-value"><span id="resHeight">0.0</span> m</span>
+                </div>
+                <div class="result-row">
+                    <span>Flight Time:</span>
+                    <span class="result-value"><span id="resTime">0.0</span> s</span>
+                </div>
+                <div class="result-row">
+                    <span>Distance:</span>
+                    <span class="result-value"><span id="resDist">0.0</span> m</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Canvas Area -->
+        <main class="canvas-container">
+            <canvas id="simCanvas"></canvas>
+        </main>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // --- Setup and Variables ---
+        // Get references to HTML elements
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        const angleSlider = document.getElementById('angle');
+        const speedSlider = document.getElementById('speed');
+        const gravitySlider = document.getElementById('gravity');
+        
+        const angleVal = document.getElementById('angleVal');
+        const speedVal = document.getElementById('speedVal');
+        const gravityVal = document.getElementById('gravityVal');
+        
+        const launchBtn = document.getElementById('launchBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Physics state variables
+        let isAnimating = false;
+        let animTime = 0;       // Simulation time (seconds)
+        let v0x = 0;            // Initial horizontal velocity
+        let v0y = 0;            // Initial vertical velocity
+        let currentGravity = 9.8;
+        let trail = [];         // Stores points to draw the fading dotted trail
+
+        // Environment drawing positions
+        let groundY = 0;        
+        let launchX = 80;       
+
+        // Simulation parameters
+        const SIM_SPEED = 3;    // Multiplier to make the animation play faster than real-time
+
+        // --- Core Functions ---
+
+        // Adjust canvas resolution to match its display size on the screen
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            if (container.clientWidth > 0) {
+                canvas.width = container.clientWidth;
+                canvas.height = container.clientHeight;
+                // Redraw scene. If animating, draw at current position; else at start.
+                let drawX = isAnimating ? v0x * animTime : 0;
+                let drawY = isAnimating ? (v0y * animTime - 0.5 * currentGravity * animTime * animTime) : 0;
+                drawScene(drawX, drawY);
+            }
+        }
+
+        // Updates the text labels right beside the sliders
+        function updateUI() {
+            angleVal.innerHTML = angleSlider.value + '&deg;';
+            speedVal.innerText = speedSlider.value;
+            // Format gravity to always show one decimal place
+            gravityVal.innerText = parseFloat(gravitySlider.value).toFixed(1);
+            
+            // If not actively flying, redraw scene to reflect launcher angle changes
+            if (!isAnimating) {
+                drawScene(0, 0);
+            }
+        }
+
+        // Renders the background, ground, launcher, trail, and projectile
+        function drawScene(simX = 0, simY = 0) {
+            // Clear previous frame
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            groundY = canvas.height - 80;
+            // Scale dynamically based on canvas width to ensure it fits well
+            const scale = canvas.width / 1200; 
+
+            // 1. Draw Background Sky Gradient
+            let skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            skyGrad.addColorStop(0, '#bae6fd'); // Light sky blue
+            skyGrad.addColorStop(1, '#f0f9ff'); // Very light blue near ground
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Draw Ground
+            ctx.fillStyle = '#4ade80'; // Pleasant green
+            ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+            
+            // Ground border line for crispness
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(0, groundY);
+            ctx.lineTo(canvas.width, groundY);
+            ctx.stroke();
+
+            // 3. Draw Projectile Trail (Dotted line)
+            if (trail.length > 0) {
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)'; // Semi-transparent white
+                ctx.lineWidth = 4;
+                ctx.setLineDash([8, 8]); // Create dotted effect
+                for (let i = 0; i < trail.length; i++) {
+                    let tx = launchX + trail[i].x * scale;
+                    let ty = groundY - trail[i].y * scale;
+                    if (i === 0) ctx.moveTo(tx, ty);
+                    else ctx.lineTo(tx, ty);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]); // Reset line dash for other drawings
+            }
+
+            // 4. Draw Launcher (Cannon)
+            const currentAngleDeg = parseFloat(angleSlider.value);
+            const angleRad = currentAngleDeg * Math.PI / 180;
+
+            ctx.save();
+            ctx.translate(launchX, groundY);
+            
+            // Rotate canvas to draw the cannon barrel at the correct angle
+            ctx.rotate(-angleRad); // Negative because canvas Y-axis is inverted
+            
+            // Draw barrel
+            ctx.fillStyle = '#475569'; // Dark gray
+            ctx.fillRect(-10, -12, 60, 24); // Centered slightly back
+            
+            // Draw a lighter highlight on the barrel for depth
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(-10, -12, 60, 6);
+            ctx.restore();
+
+            // Draw Launcher Base (Semi-circle)
+            ctx.beginPath();
+            ctx.arc(launchX, groundY, 25, Math.PI, 0);
+            ctx.fillStyle = '#1e293b'; // Very dark slate
+            ctx.fill();
+
+            // 5. Draw the Projectile
+            let pixelX = launchX + simX * scale;
+            let pixelY = groundY - simY * scale;
+
+            ctx.beginPath();
+            ctx.arc(pixelX, pixelY, 12, 0, Math.PI * 2);
+            ctx.fillStyle = '#ef4444'; // Bright red
+            ctx.fill();
+            
+            // Outline for the projectile
+            ctx.strokeStyle = '#991b1b'; // Dark red outline
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        // Calculates physical estimates and starts the animation
+        function startLaunch() {
+            if (isAnimating) return; // Prevent multiple launches at once
+
+            // Read values from sliders
+            const angleDeg = parseFloat(angleSlider.value);
+            const speed = parseFloat(speedSlider.value);
+            currentGravity = parseFloat(gravitySlider.value);
+
+            // Convert angle to radians for math functions
+            const angleRad = angleDeg * Math.PI / 180;
+            
+            // Basic kinematics: Decompose speed into X and Y components
+            // horizontal velocity = speed × cos(angle)
+            v0x = speed * Math.cos(angleRad);
+            // vertical velocity = speed × sin(angle)
+            v0y = speed * Math.sin(angleRad);
+
+            // Calculate estimates based on formulas
+            const flightTime = (2 * v0y) / currentGravity;
+            const maxHeight = (v0y * v0y) / (2 * currentGravity);
+            const horizontalDist = v0x * flightTime;
+
+            // Display results, formatted to 1 decimal place
+            document.getElementById('resHeight').innerText = maxHeight.toFixed(1);
+            document.getElementById('resTime').innerText = flightTime.toFixed(1);
+            document.getElementById('resDist').innerText = horizontalDist.toFixed(1);
+
+            // Prepare for animation
+            isAnimating = true;
+            animTime = 0;
+            trail = [];
+            
+            lastFrameTime = performance.now();
+            requestAnimationFrame(animationLoop);
+        }
+
+        let lastFrameTime = 0;
+
+        // The main animation loop that runs every frame
+        function animationLoop(currentTime) {
+            if (!isAnimating) return;
+
+            // Calculate elapsed time since last frame in seconds
+            const dt = (currentTime - lastFrameTime) / 1000;
+            lastFrameTime = currentTime;
+
+            // Update simulation time (speeded up by SIM_SPEED)
+            animTime += dt * SIM_SPEED;
+
+            // Use basic physics formulas to find current X and Y position
+            // horizontal position = velocity_x * time
+            let simX = v0x * animTime;
+            // vertical position = velocity_y * time - 1/2 * gravity * time^2
+            let simY = v0y * animTime - 0.5 * currentGravity * animTime * animTime;
+
+            // Save position for the dotted trail
+            // Only save a point every so often so the trail isn't perfectly solid
+            if (trail.length === 0 || Math.hypot(trail[trail.length-1].x - simX, trail[trail.length-1].y - simY) > 5) {
+                trail.push({x: simX, y: simY});
+            }
+
+            // Check if projectile hit the ground
+            if (simY <= 0 && animTime > 0.1) { // >0.1 ensures it has left the ground first
+                simY = 0; // Snap exactly to ground level
+                trail.push({x: simX, y: simY});
+                drawScene(simX, simY);
+                isAnimating = false; // Stop animation
+                return;
+            }
+
+            // Check if projectile flew off the right edge of the screen
+            const scale = canvas.width / 1200;
+            let pixelX = launchX + simX * scale;
+            if (pixelX > canvas.width + 50) {
+                drawScene(simX, simY);
+                isAnimating = false; // Stop animation if off-screen
+                return;
+            }
+
+            // Render current frame and schedule next frame
+            drawScene(simX, simY);
+            requestAnimationFrame(animationLoop);
+        }
+
+        // Resets the simulation to the initial state
+        function resetSimulation() {
+            isAnimating = false;
+            trail = [];
+            animTime = 0;
+            
+            // Reset sliders to default
+            angleSlider.value = 45;
+            speedSlider.value = 60;
+            gravitySlider.value = 9.8;
+            
+            updateUI();
+            
+            // Reset results text
+            document.getElementById('resHeight').innerText = "0.0";
+            document.getElementById('resTime').innerText = "0.0";
+            document.getElementById('resDist').innerText = "0.0";
+            
+            // Redraw clean scene
+            drawScene(0, 0);
+        }
+
+        // --- Event Listeners ---
+        window.addEventListener('resize', resizeCanvas);
+        
+        angleSlider.addEventListener('input', updateUI);
+        speedSlider.addEventListener('input', updateUI);
+        gravitySlider.addEventListener('input', updateUI);
+        
+        launchBtn.addEventListener('click', startLaunch);
+        resetBtn.addEventListener('click', resetSimulation);
+
+        // --- Initialization ---
+        // Setup initial display
+        updateUI();
+        // Allow DOM layout to complete before capturing canvas dimensions
+        setTimeout(resizeCanvas, 50);
+
+    </script>
+</body>
+</html>
